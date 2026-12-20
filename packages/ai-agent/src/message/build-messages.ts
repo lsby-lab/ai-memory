@@ -1,6 +1,5 @@
 import type OpenAI from 'openai'
-import type { z } from 'zod'
-import { zodToJsonSchema } from 'zod-to-json-schema'
+import { z } from 'zod'
 import { 提交结果函数名 } from '../constants'
 import { 中文模型语言包, type 模型语言包 } from '../model-language'
 import type { 智能体工具, 解决问题选项 } from '../types'
@@ -23,7 +22,8 @@ export function 构建系统工具与格式说明<T extends z.ZodType>(
     for (let 工具 of 工具列表) {
       let 描述行 = [`### ${工具.名称}`, 工具.模型描述]
       if (选项.是否支持函数调用 === false) {
-        let jsonSchema = 工具.模型参数JSONSchema ?? zodToJsonSchema(工具.参数Schema, { target: 'openAi' })
+        let jsonSchema =
+          工具.模型参数JSONSchema ?? z.toJSONSchema(工具.参数Schema, { target: 'draft-7', unrepresentable: 'any' })
         描述行.push(
           `${模型语言包.参数形状标题()} (JSON Schema):\n\`\`\`json\n${JSON.stringify(jsonSchema, null, 2)}\n\`\`\``,
         )
@@ -39,7 +39,7 @@ export function 构建系统工具与格式说明<T extends z.ZodType>(
   片段.push(模型语言包.最终结果标题())
   let 提交结果描述 = 模型语言包.最终结果说明(提交结果函数名)
   if (选项.是否支持函数调用 === false) {
-    let 结果Schema = zodToJsonSchema(选项.预期结果Schema, { target: 'openAi' })
+    let 结果Schema = z.toJSONSchema(选项.预期结果Schema, { target: 'draft-7', unrepresentable: 'any' })
     提交结果描述 += 模型语言包.最终结果格式(选项.预期结果描述, JSON.stringify(结果Schema, null, 2))
   }
   片段.push(提交结果描述)
@@ -57,7 +57,8 @@ export function 构建openai工具列表(
 
   // 用户定义的工具
   for (let 工具 of 工具列表) {
-    let jsonSchema = 工具.模型参数JSONSchema ?? zodToJsonSchema(工具.参数Schema, { target: 'openAi' })
+    let jsonSchema =
+      工具.模型参数JSONSchema ?? z.toJSONSchema(工具.参数Schema, { target: 'draft-7', unrepresentable: 'any' })
     openai工具列表.push({
       type: 'function',
       function: { name: 工具.名称, description: 工具.模型描述, parameters: jsonSchema },
@@ -66,7 +67,7 @@ export function 构建openai工具列表(
 
   // 提交结果的特殊函数
   let 结果描述 = 预期结果描述
-  let 结果Schema = zodToJsonSchema(预期结果Schema, { target: 'openAi' })
+  let 结果Schema = z.toJSONSchema(预期结果Schema, { target: 'draft-7', unrepresentable: 'any' })
   openai工具列表.push({
     type: 'function',
     function: {

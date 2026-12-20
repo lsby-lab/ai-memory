@@ -36,7 +36,7 @@ async function 摘要成功(): Promise<unknown> {
 
 function 日志内容(日志: 公开交互日志 | undefined): Record<string, unknown> {
   if (日志 === undefined) throw new Error('缺少预期的交互日志')
-  return z.record(z.unknown()).parse(日志.事件内容)
+  return z.record(z.string(), z.unknown()).parse(日志.事件内容)
 }
 
 describe('自动压缩遥测、超时与冷却', () => {

@@ -96,8 +96,8 @@ export async function 加载并校验技能(
       错误: z.string().optional(),
       名称: z.string().optional(),
       描述: z.string().optional(),
-      参数Schema: z.record(z.unknown()).optional(),
-      返回值Schema: z.record(z.unknown()).optional(),
+      参数Schema: z.record(z.string(), z.unknown()).optional(),
+      返回值Schema: z.record(z.string(), z.unknown()).optional(),
     })
     let 元信息 = 元信息Schema.parse(JSON.parse(元信息JSON))
     if (元信息.错误 !== undefined) {
@@ -126,7 +126,7 @@ export async function 加载并校验技能(
 }
 
 function validateJsonSchema(schema: unknown, data: unknown, 位置: '输入参数' | '返回值', 模型语言包: 模型语言包): void {
-  let JSON模式 = z.record(z.unknown()).parse(schema)
+  let JSON模式 = z.record(z.string(), z.unknown()).parse(schema)
   let 校验器 = new Ajv({ allErrors: true, strict: false })
   let 校验函数 = 校验器.compile(JSON模式)
   if (校验函数(data) === false) {

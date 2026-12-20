@@ -1,5 +1,4 @@
 import { z } from 'zod'
-import { zodToJsonSchema } from 'zod-to-json-schema'
 import { 提交结果函数名 } from '../constants'
 import type { 智能体工具 } from '../types'
 
@@ -16,6 +15,6 @@ export function 校验结果Schema(预期结果Schema: z.ZodType): void {
   let 结果 = z
     .object({ type: z.literal('object') })
     .passthrough()
-    .safeParse(zodToJsonSchema(预期结果Schema))
+    .safeParse(z.toJSONSchema(预期结果Schema, { unrepresentable: 'any' }))
   if (结果.success === false) throw new TypeError('预期结果Schema 的根节点必须是对象，才能作为结果提交工具的参数')
 }

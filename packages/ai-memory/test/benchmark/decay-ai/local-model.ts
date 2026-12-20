@@ -1,7 +1,6 @@
 import { appendFileSync } from 'node:fs'
 import OpenAI from 'openai'
 import { z } from 'zod'
-import { zodToJsonSchema } from 'zod-to-json-schema'
 import { 裁判Schema, 解析JSON } from './protocol'
 
 export let 本地地址 = 'http://127.0.0.1:11434/v1'
@@ -22,7 +21,7 @@ export function 结构化格式<T>(
     json_schema: {
       name: 'memory_benchmark',
       strict: true,
-      schema: z.record(z.unknown()).parse(zodToJsonSchema(schema, { $refStrategy: 'none' })),
+      schema: z.record(z.string(), z.unknown()).parse(z.toJSONSchema(schema, { unrepresentable: 'any' })),
     },
   }
 }
@@ -73,7 +72,7 @@ export class 本地模型 {
         if (目标.origin !== new URL(本地地址).origin || 目标.pathname.startsWith('/v1/') === false)
           throw new Error(`拒绝非本地请求：${目标.href}`)
         let body: unknown = typeof 配置?.body === 'string' ? JSON.parse(配置.body) : null
-        let 请求 = z.record(z.unknown()).parse(body)
+        let 请求 = z.record(z.string(), z.unknown()).parse(body)
         if (this.结构化输出 && this.stage.startsWith('judge:')) 请求['response_format'] = 结构化格式(裁判Schema)
         if (目标.pathname.endsWith('/chat/completions')) {
           请求['max_tokens'] = 8192
@@ -102,7 +101,7 @@ export class 本地模型 {
             raw: 原文,
           })
           if (响应.ok === false) throw new Error(`本地HTTP ${String(响应.status)}：${原文}`)
-          let 用量 = z.object({ usage: z.record(z.unknown()).optional() }).parse(JSON.parse(原文)).usage
+          let 用量 = z.object({ usage: z.record(z.string(), z.unknown()).optional() }).parse(JSON.parse(原文)).usage
           for (let [键, 值] of Object.entries(用量 ?? {}))
             if (typeof 值 === 'number') this.usage[键] = (this.usage[键] ?? 0) + 值
           if (this.stage.startsWith('judge:')) {

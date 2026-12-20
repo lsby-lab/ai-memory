@@ -183,7 +183,12 @@ export async function 解决问题<T extends z.ZodType>(
     [记忆工具名.执行代码, (): 智能体工具 => 创建执行代码工具(模型语言包)],
     [
       记忆工具名.深度推演,
-      (): 智能体工具 => 深度推演工具({ 配置, 当前解决问题选项: 选项, 保存快照: async () => await 保存快照() }),
+      (): 智能体工具 =>
+        深度推演工具({
+          配置,
+          当前解决问题选项: 选项 as unknown as Parameters<typeof 深度推演工具>[0]['当前解决问题选项'],
+          保存快照: async () => await 保存快照(),
+        }),
     ],
 
     // ---- 零级记忆工具 ----
@@ -325,8 +330,8 @@ export async function 解决问题<T extends z.ZodType>(
               名称: z.string(),
               描述: z.string(),
               线索: z.array(z.string()),
-              参数Schema: z.record(z.unknown()).optional(),
-              返回值Schema: z.record(z.unknown()).optional(),
+              参数Schema: z.record(z.string(), z.unknown()).optional(),
+              返回值Schema: z.record(z.string(), z.unknown()).optional(),
             }),
           )
           .optional(),

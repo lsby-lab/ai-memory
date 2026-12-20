@@ -32,7 +32,7 @@ describe('本地结构化输出协议', (): void => {
     )
     let 请求: Record<string, unknown>[] = []
     let 日志 = (事件: Record<string, unknown>): void => {
-      if (事件['type'] === 'request') 请求.push(z.record(z.unknown()).parse(事件['request']))
+      if (事件['type'] === 'request') 请求.push(z.record(z.string(), z.unknown()).parse(事件['request']))
     }
     let 长 = new 本地模型(日志, true)
     let 创建 = vi.spyOn(长.client.chat.completions, 'create')

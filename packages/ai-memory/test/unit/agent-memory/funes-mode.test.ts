@@ -129,7 +129,7 @@ describe('博闻强记模式', () => {
     let 工具结果 = JSON.parse(读取工具消息(假.请求列表[1], 'normal-search')) as {
       完整记忆?: unknown[]
     }
-    let 记忆列表 = z.array(z.record(z.unknown())).parse(工具结果.完整记忆 ?? [])
+    let 记忆列表 = z.array(z.record(z.string(), z.unknown())).parse(工具结果.完整记忆 ?? [])
     expect(记忆列表).toHaveLength(1)
     expect(记忆列表[0]).not.toHaveProperty('相关消息')
   })

@@ -1,5 +1,4 @@
 import { z } from 'zod'
-import { zodToJsonSchema } from 'zod-to-json-schema'
 import { 提交结果函数名 } from '../constants'
 import type { 模型语言包 } from '../model-language'
 import type { 智能体回调, 智能体消息类型, 解决问题选项 } from '../types'
@@ -11,7 +10,7 @@ export let 包装纯文本结果 = (
   文本: string,
   Schema: z.ZodType,
 ): { 字段名: string; 数据: Record<string, unknown> } | null => {
-  let JsonSchema = zodToJsonSchema(Schema)
+  let JsonSchema = z.toJSONSchema(Schema, { unrepresentable: 'any' })
   if (
     typeof JsonSchema !== 'object' ||
     'type' in JsonSchema === false ||

@@ -65,8 +65,8 @@ export let 记忆行变更表Schema = z.object({
   提交内序号: z.number(),
   目标表: 记忆变更目标表Schema,
   操作类型: 记忆行操作类型Schema,
-  主键: z.record(z.unknown()),
-  行数据: z.record(z.unknown()).nullable(),
+  主键: z.record(z.string(), z.unknown()),
+  行数据: z.record(z.string(), z.unknown()).nullable(),
 })
 export type 记忆行变更表 = z.infer<typeof 记忆行变更表Schema>
 
@@ -98,9 +98,7 @@ export type 当前技能线索关联表 = z.infer<typeof 当前技能线索关�
 
 export type JSON值 = string | number | boolean | null | JSON值[] | { [键: string]: JSON值 }
 
-export let JSON值Schema: z.ZodType<JSON值> = z.lazy(() =>
-  z.union([z.string(), z.number().finite(), z.boolean(), z.null(), z.array(JSON值Schema), z.record(JSON值Schema)]),
-)
+export let JSON值Schema: z.ZodType<JSON值> = z.json()
 
 let 交互日志公共字段 = {
   开始时间: z.union([z.string(), z.date()]).transform((值) => new Date(值)),

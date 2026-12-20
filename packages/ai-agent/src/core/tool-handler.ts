@@ -1,7 +1,6 @@
 import type { 累积工具调用 } from '@lsby/ai-call'
 import { jsonrepair } from 'jsonrepair'
-import type { z } from 'zod'
-import { zodToJsonSchema } from 'zod-to-json-schema'
+import { z } from 'zod'
 import { 提交结果函数名 } from '../constants'
 import { 中文模型语言包, type 模型语言包 } from '../model-language'
 import type { 智能体回调, 智能体工具, 智能体消息类型, 调试拦截钩子 } from '../types'
@@ -396,7 +395,7 @@ export async function 处理工具调用(
 
     // 校验失败
     let 错误描述 = 格式化zod错误(校验结果.error, 模型语言包)
-    let 预期JsonSchema = zodToJsonSchema(预期结果Schema)
+    let 预期JsonSchema = z.toJSONSchema(预期结果Schema, { unrepresentable: 'any' })
     let 预期形状文本 = JSON.stringify(预期JsonSchema, null, 2)
     let 详细错误信息 = `${错误描述}\n预期结果形状 (JSON Schema):\n${预期形状文本}`
 

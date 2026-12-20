@@ -20,7 +20,7 @@ let 响应Schema = z.object({
   choices: z
     .array(z.object({ finish_reason: z.literal('stop'), message: z.object({ content: z.string() }) }))
     .length(1),
-  usage: z.record(z.unknown()).optional(),
+  usage: z.record(z.string(), z.unknown()).optional(),
 })
 export type 录制项 = {
   session: number

@@ -15,7 +15,7 @@ export async function 运行结果验证器<T extends z.ZodType>(
   let 验证器 = 选项.结果验证器
   if (验证器 === undefined) return null
 
-  let 验证结果 = await 验证器(数据)
+  let 验证结果 = await 验证器(数据 as z.infer<T>)
   if (验证结果.通过 === true) return null
 
   let 新次数 = 当前校验失败次数 + 1

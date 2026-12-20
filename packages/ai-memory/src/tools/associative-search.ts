@@ -366,8 +366,8 @@ export function 查询技能工具(上下文: 联想检索上下文): 智能体�
             名称: z.string(),
             描述: z.string(),
             线索: z.array(z.string()),
-            参数Schema: z.record(z.unknown()).optional(),
-            返回值Schema: z.record(z.unknown()).optional(),
+            参数Schema: z.record(z.string(), z.unknown()).optional(),
+            返回值Schema: z.record(z.string(), z.unknown()).optional(),
           }),
         )
         .optional(),
@@ -415,8 +415,8 @@ export function 查询线索工具(上下文: 联想检索上下文): 智能体�
             名称: z.string(),
             描述: z.string(),
             线索: z.array(z.string()),
-            参数Schema: z.record(z.unknown()).optional(),
-            返回值Schema: z.record(z.unknown()).optional(),
+            参数Schema: z.record(z.string(), z.unknown()).optional(),
+            返回值Schema: z.record(z.string(), z.unknown()).optional(),
           }),
         )
         .optional(),

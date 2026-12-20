@@ -1,6 +1,5 @@
 import type { Kysely } from 'kysely'
 import { z } from 'zod'
-import { zodToJsonSchema } from 'zod-to-json-schema'
 import type { 公开消息, 记忆数据库 } from '../types'
 import { 读取当前会话谱系消息 } from './conversation-lineage'
 import { 查询记忆新增相关消息 } from './memory-message-origin'
@@ -35,7 +34,10 @@ export let 对话搜索参数Schema = z.object({
     .describe('为每条命中消息附带谱系顺序中前后各多少条消息，默认5'),
 })
 export type 对话搜索参数 = z.infer<typeof 对话搜索参数Schema>
-export let 对话搜索参数JSONSchema = zodToJsonSchema(对话搜索参数Schema) as Record<string, unknown>
+export let 对话搜索参数JSONSchema = z.toJSONSchema(对话搜索参数Schema, { unrepresentable: 'any' }) as Record<
+  string,
+  unknown
+>
 
 type 对话搜索结果 = {
   结果: '成功' | '失败'

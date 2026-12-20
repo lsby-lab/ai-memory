@@ -77,7 +77,7 @@ let dateCalculatorInputSchema = z.object({
 let dateCalculatorOutputSchema = z.object({
   结果: z.enum(['成功', '失败']),
   result: z.string().describe('The formatted calculation result'),
-  details: z.record(z.unknown()).describe('Detailed calculation metadata'),
+  details: z.record(z.string(), z.unknown()).describe('Detailed calculation metadata'),
 })
 
 export let dateCalculatorTool = 智能体工具.创建({

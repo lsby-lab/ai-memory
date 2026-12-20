@@ -125,7 +125,11 @@ export async function 读取长恢复(目录: string, 旧: 旧数据): Promise<�
       .parse(JSON.parse(await 读取('vectors.json')))
   let previousReport = existsSync(path.join(directory, 'report.json'))
     ? z
-        .object({ calls: z.record(z.unknown()), usage: z.record(z.unknown()), error: z.string().nullable() })
+        .object({
+          calls: z.record(z.string(), z.unknown()),
+          usage: z.record(z.string(), z.unknown()),
+          error: z.string().nullable(),
+        })
         .parse(JSON.parse(await 读取('report.json')))
     : null
   return {

@@ -10,7 +10,6 @@ import {
   type 模型用量,
 } from '@lsby/ai-call'
 import { z } from 'zod'
-import { zodToJsonSchema } from 'zod-to-json-schema'
 import { 提交结果函数名, 智能体内部字段集合 } from '../constants'
 import { 构建openai工具列表, 构建系统工具与格式说明 } from '../message/build-messages'
 import { 插入本轮临时消息, 构建当前时间注入, 追加注入消息到列表 } from '../message/injection'
@@ -430,7 +429,7 @@ export class 智能体 {
         )
         if (更新当前会话审计状态 === true) await this.同步对话消息(消息列表, 执行模式)
         await 记录模型响应('完成')
-        if (结果.类型 === '返回') return 结束(结果.数据)
+        if (结果.类型 === '返回') return 结束(结果.数据 as z.infer<T>)
         if (结果.类型 === '校验失败上限') {
           await 回调({ 类型: '流程信息', 内容: 结果.错误信息 })
           return 结束(null, '校验失败次数超出上限')
@@ -463,7 +462,7 @@ export class 智能体 {
           )
           if (更新当前会话审计状态 === true) await this.同步对话消息(消息列表, 执行模式)
           await 记录模型响应('完成')
-          if (结果.类型 === '返回') return 结束(结果.数据)
+          if (结果.类型 === '返回') return 结束(结果.数据 as z.infer<T>)
           if (结果.类型 === '校验失败上限') {
             await 回调({ 类型: '流程信息', 内容: 结果.错误信息 })
             return 结束(null, '校验失败次数超出上限')
@@ -501,7 +500,7 @@ export class 智能体 {
             continue
           }
           await 回调({ 类型: '最终结果', 结果: 兜底结果 })
-          return 结束(兜底结果)
+          return 结束(兜底结果 as z.infer<T>)
         }
 
         // 文本提取失败, 让 AI 改用函数调用
@@ -514,7 +513,7 @@ export class 智能体 {
           return 结束(null, '提取结构化数据失败')
         }
 
-        let 预期JsonSchema = zodToJsonSchema(选项.预期结果Schema)
+        let 预期JsonSchema = z.toJSONSchema(选项.预期结果Schema, { unrepresentable: 'any' })
         let 预期形状文本 = JSON.stringify(预期JsonSchema, null, 2)
         let 详细错误信息 = `无法从文本回复中提取有效的结构化数据。\n预期格式说明: ${选项.预期结果描述}\n预期结果形状 (JSON Schema):\n${预期形状文本}`
 
@@ -551,7 +550,7 @@ export class 智能体 {
       await 回调({ 类型: '流程信息', 内容: '操作被中断' })
       return 结束(null, '中断')
     }
-    if (回调结果 !== null) return 结束(回调结果)
+    if (回调结果 !== null) return 结束(回调结果 as z.infer<T>)
     await 回调({ 类型: '流程信息', 内容: `超出最大循环轮次 (${String(this.最大循环轮次)})` })
     return 结束(null, '超出最大轮次')
   }

@@ -28,13 +28,10 @@ importers:
         version: 3.15.0
       openai:
         specifier: ^5.23.2
-        version: 5.23.2(zod@3.24.2)
+        version: 5.23.2(zod@4.6.7)
       zod:
-        specifier: ^3.24.2
-        version: 3.24.2
-      zod-to-json-schema:
-        specifier: ~3.24.6
-        version: 3.24.6(zod@3.24.2)
+        specifier: ^4.6.7
+        version: 4.6.7
     devDependencies:
       '@ianvs/prettier-plugin-sort-imports':
         specifier: ^4.7.0
@@ -100,8 +97,8 @@ importers:
         specifier: ^3.13.1
         version: 3.15.0
       zod:
-        specifier: ^3.24.2
-        version: 3.24.2
+        specifier: ^4.6.7
+        version: 4.6.7
     devDependencies:
       '@ianvs/prettier-plugin-sort-imports':
         specifier: ^4.7.0
@@ -135,7 +132,7 @@ importers:
         version: 1.22.1(eslint@9.39.5(jiti@2.7.0))
       openai:
         specifier: ^5.23.2
-        version: 5.23.2(zod@3.24.2)
+        version: 5.23.2(zod@4.6.7)
       prettier:
         specifier: ^3.7.4
         version: 3.9.6
@@ -192,7 +189,7 @@ importers:
         version: 0.29.5
       openai:
         specifier: ^5.23.2
-        version: 5.23.2(zod@3.24.2)
+        version: 5.23.2(zod@4.6.7)
       proper-lockfile:
         specifier: ^4.1.2
         version: 4.1.2
@@ -200,11 +197,8 @@ importers:
         specifier: ^0.32.0
         version: 0.32.0
       zod:
-        specifier: ^3.24.2
-        version: 3.24.2
-      zod-to-json-schema:
-        specifier: ~3.24.6
-        version: 3.24.6(zod@3.24.2)
+        specifier: ^4.6.7
+        version: 4.6.7
     devDependencies:
       '@ianvs/prettier-plugin-sort-imports':
         specifier: ^4.7.0
@@ -1371,7 +1365,7 @@ packages:
     engines: {node: 20 || >=22}
 
   braces@3.0.3:
-    resolution: {integrity: sha512-yQbXgO/OSZVD2IsiLlro+7Hf6Q18EJrKSEsdoMzKePKXct3gvD8oLcOQdIzGupr5Fj+EDe8gO/lxc1BzfMpxvA==}
+    resolution: {integrity: sha512-yQbXgO/OSZVD2IsiLlro+7Hf6Q18EJrKSEsdoMzKePKXct3gvD8oLcOQdIzGupr5Fj+EDe8gO/lxc1BzfMpxvA==, tarball: https://registry.npmjs.org/braces/-/braces-3.0.3.tgz}
     engines: {node: '>=8'}
 
   bumpp@12.3.0:
@@ -2467,13 +2461,8 @@ packages:
     resolution: {integrity: sha512-rVksvsnNCdJ/ohGc6xgPwyN8eheCxsiLM8mxuE/t/mOVqJewPuO1miLpTHQiRgTKCLexL4MeAFVagts7HmNZ2Q==}
     engines: {node: '>=10'}
 
-  zod-to-json-schema@3.24.6:
-    resolution: {integrity: sha512-h/z3PKvcTcTetyjl1fkj79MHNEjm+HpD6NXheWjzOekY7kV+lwDYnHw+ivHkijnCSMz1yJaWBD9vu/Fcmk+vEg==}
-    peerDependencies:
-      zod: ^3.24.1
-
-  zod@3.24.2:
-    resolution: {integrity: sha512-lY7CDW43ECgW9u1TcT3IoXHflywfVqDYze4waEz812jR/bZ8FHDsl7pFQoSZTz5N+2NqRXs8GBwnAwo3ZNxqhQ==}
+  zod@4.6.7:
+    resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
 snapshots:
 
@@ -3953,9 +3942,9 @@ snapshots:
       platform: 1.3.6
       protobufjs: 7.6.5
 
-  openai@5.23.2(zod@3.24.2):
+  openai@5.23.2(zod@4.6.7):
     optionalDependencies:
-      zod: 3.24.2
+      zod: 4.6.7
 
   optionator@0.9.3:
     dependencies:
@@ -4467,8 +4456,4 @@ snapshots:
 
   yocto-queue@0.1.0: {}
 
-  zod-to-json-schema@3.24.6(zod@3.24.2):
-    dependencies:
-      zod: 3.24.2
-
-  zod@3.24.2: {}
+  zod@4.6.7: {}

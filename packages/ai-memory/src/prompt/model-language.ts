@@ -1,5 +1,5 @@
 import { 智能体工具 } from '@lsby/ai-agent'
-import { zodToJsonSchema } from 'zod-to-json-schema'
+import { z } from 'zod'
 import type { 模型语言包 } from '../model-language'
 
 let 内部字段名 = [
@@ -141,8 +141,8 @@ export function 转换Schema(值: unknown, 模型语言包: 模型语言包, 保
 export function 本地化记忆工具(工具: 智能体工具, 模型语言包: 模型语言包): 智能体工具 {
   let 是否联想查询 = ['search_memories', 'search_clues', 'search_skills'].includes(工具.名称)
   let 原始Schema = 是否联想查询
-    ? zodToJsonSchema(工具.参数Schema)
-    : zodToJsonSchema(工具.参数Schema, { target: 'openAi' })
+    ? z.toJSONSchema(工具.参数Schema, { unrepresentable: 'any' })
+    : z.toJSONSchema(工具.参数Schema, { target: 'draft-7', unrepresentable: 'any' })
   let schema = 转换Schema(原始Schema, 模型语言包, 是否联想查询)
   if (schema === null || typeof schema !== 'object' || Array.isArray(schema))
     throw new Error('工具 JSON Schema 不是对象')
