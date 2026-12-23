@@ -361,6 +361,8 @@ export class 智能体 {
             case '工具调用参数片段':
               await 回调({ ...事件, ...请求标识 })
               return
+            case '重试':
+              return
           }
         },
       })
