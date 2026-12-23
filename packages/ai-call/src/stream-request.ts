@@ -63,6 +63,87 @@ function 是中断错误(错误: unknown, 中断信号: AbortSignal | undefined)
   )
 }
 
+function 拆分粘连JSON(载荷: string): OpenAI.Chat.Completions.ChatCompletionChunk[] {
+  let 结果: OpenAI.Chat.Completions.ChatCompletionChunk[] = []
+  let 深度 = 0
+  let 在字符串内 = false
+  let 转义中 = false
+  let 起点 = -1
+
+  for (let 下标 = 0; 下标 < 载荷.length; 下标++) {
+    let 字符 = 载荷[下标]
+    if (转义中) {
+      转义中 = false
+      continue
+    }
+    if (在字符串内) {
+      if (字符 === '\\') 转义中 = true
+      else if (字符 === '"') 在字符串内 = false
+      continue
+    }
+    if (字符 === '"') {
+      在字符串内 = true
+      continue
+    }
+    if (字符 === '{') {
+      if (深度 === 0) 起点 = 下标
+      深度++
+    } else if (字符 === '}') {
+      深度--
+      if (深度 === 0 && 起点 !== -1) {
+        结果.push(JSON.parse(载荷.slice(起点, 下标 + 1)) as OpenAI.Chat.Completions.ChatCompletionChunk)
+        起点 = -1
+      }
+    }
+  }
+
+  if (结果.length === 0 || 深度 !== 0) {
+    throw new SyntaxError(`无法解析粘连的 SSE JSON 载荷: ${载荷}`)
+  }
+  return 结果
+}
+
+function 解析SSE行(原始行: string): OpenAI.Chat.Completions.ChatCompletionChunk[] {
+  let 行 = 原始行.replace(/\r$/, '')
+  if (行 === '' || 行.startsWith(':') || 行.startsWith('data:') === false) return []
+  let 载荷 = 行.slice(5).trimStart()
+  if (载荷 === '' || 载荷 === '[DONE]') return []
+  try {
+    return [JSON.parse(载荷) as OpenAI.Chat.Completions.ChatCompletionChunk]
+  } catch {
+    return 拆分粘连JSON(载荷)
+  }
+}
+
+async function* 解析SSE流(
+  响应体: ReadableStream<Uint8Array>,
+): AsyncGenerator<OpenAI.Chat.Completions.ChatCompletionChunk> {
+  let 解码器 = new TextDecoder()
+  let 读取器 = 响应体.getReader()
+  let 缓冲区 = ''
+
+  try {
+    while (true) {
+      let { done, value } = await 读取器.read()
+      if (done) break
+      缓冲区 += 解码器.decode(value, { stream: true })
+      let 换行位置 = 缓冲区.indexOf('\n')
+      while (换行位置 !== -1) {
+        let 原始行 = 缓冲区.slice(0, 换行位置)
+        缓冲区 = 缓冲区.slice(换行位置 + 1)
+        for (let chunk of 解析SSE行(原始行)) yield chunk
+        换行位置 = 缓冲区.indexOf('\n')
+      }
+    }
+    缓冲区 += 解码器.decode()
+    if (缓冲区.length > 0) {
+      for (let chunk of 解析SSE行(缓冲区)) yield chunk
+    }
+  } finally {
+    读取器.releaseLock()
+  }
+}
+
 /** 发出一次流式请求, 拼接文本和工具调用参数, 读取用量。中断时返回已收到的部分, 其他错误照常抛出 */
 export async function 流式请求(选项: 流式请求选项): Promise<流式请求结果> {
   let 是否支持函数调用 = 选项.是否支持函数调用 ?? true
@@ -95,7 +176,15 @@ export async function 流式请求(选项: 流式请求选项): Promise<流式�
 
     await 通知(选项.回调, { 类型: '原始请求配置', 配置: 请求配置 })
 
-    let 流式响应 = await 选项.openai客户端.chat.completions.create(请求配置, { signal: 选项.中断信号 })
+    let 创建Promise = 选项.openai客户端.chat.completions.create(请求配置, { signal: 选项.中断信号 })
+    let 流式响应: AsyncIterable<OpenAI.Chat.Completions.ChatCompletionChunk>
+    if (typeof (创建Promise as { asResponse?: unknown }).asResponse === 'function') {
+      let 响应 = await (创建Promise as { asResponse: () => Promise<Response> }).asResponse()
+      if (响应.body === null) throw new Error('流式响应体为空')
+      流式响应 = 解析SSE流(响应.body)
+    } else {
+      流式响应 = await 创建Promise
+    }
 
     for await (let chunk of 流式响应) {
       if (chunk.usage !== undefined && chunk.usage !== null) {
